@@ -26,7 +26,6 @@ interface Project {
   desc: string;
   image: string;
   href: string;
-  repoHref?: string;
   isExternal: boolean;
   tags?: string[];
   features?: ProjectFeature[];
@@ -45,7 +44,6 @@ const projects: Project[] = [
     desc: 'Plataforma web para fotógrafos y eventos deportivos (fútbol y básquet) donde los hinchas se buscan por selfie con Inteligencia Artificial en segundos, arman combos de fotos, pagan con Mercado Pago y descargan sus archivos originales en Alta Definición sin marca de agua.',
     image: '/img/alentar.jpg',
     href: 'https://alentar.com.ar',
-    repoHref: 'https://github.com/GonzaJCalderon/alentar-web',
     isExternal: true,
     tags: ['Next.js 14', 'NestJS', 'Face-API IA', 'Cloudflare R2', 'Mercado Pago', 'Docker'],
     features: [
@@ -290,19 +288,6 @@ export default function SelectedCases() {
                       <path d="M14.875 13.357V3.643L1.518 17 0 15.482 13.357 2.125H3.643V0H17v13.357z" fillRule="nonzero" />
                     </svg>
                   </a>
-                  {p.repoHref && (
-                    <a
-                      href={p.repoHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-textMuted hover:text-brand transition-colors"
-                    >
-                      <span>GitHub</span>
-                      <svg className="w-3 h-3 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="currentColor" viewBox="0 0 17 17">
-                        <path d="M14.875 13.357V3.643L1.518 17 0 15.482 13.357 2.125H3.643V0H17v13.357z" fillRule="nonzero" />
-                      </svg>
-                    </a>
-                  )}
                   {p.features && p.features.length > 0 && (
                     <button
                       type="button"
@@ -555,19 +540,6 @@ export default function SelectedCases() {
                   <path d="M14.875 13.357V3.643L1.518 17 0 15.482 13.357 2.125H3.643V0H17v13.357z" fillRule="nonzero" />
                 </svg>
               </a>
-              {activeProject.repoHref && (
-                <a
-                  href={activeProject.repoHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 border border-white/20 px-7 py-3.5 text-[11px] font-black uppercase tracking-[0.2em] text-textMain hover:border-brand hover:text-brand transition-colors"
-                >
-                  <span>Ver repositorio</span>
-                  <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 17 17">
-                    <path d="M14.875 13.357V3.643L1.518 17 0 15.482 13.357 2.125H3.643V0H17v13.357z" fillRule="nonzero" />
-                  </svg>
-                </a>
-              )}
             </div>
           </div>
         </div>
