@@ -394,34 +394,26 @@ export default function SelectedCases() {
           </div>
         </div>
 
-        {/* CTA final — "Yes, these are some buttons" */}
+        {/* CTA final */}
         <div className="mt-20 pt-16 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-textMuted/70">Sí, estos son</p>
-            <p className="text-[10px] font-black uppercase tracking-widest text-textMuted/70">algunos botones</p>
+          <div className="text-center md:text-left">
+            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-brand mb-2">
+              ¿Tenés un proyecto en mente?
+            </p>
+            <p className="text-xs font-medium uppercase tracking-wider text-textMuted">
+              Contame tu idea y veamos cómo llevarla a producción.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-3 justify-center md:justify-end">
-            {/* Botón principal — relleno desde abajo */}
-            <a
-              href="mailto:gcalderondev@gmail.com"
-              role="button"
-              className="relative group overflow-hidden border border-white/25 rounded-full px-10 py-5 hover:border-brand transition-colors duration-300"
-            >
-              <span className="relative z-10 text-[11px] font-black uppercase tracking-[0.25em] group-hover:text-bgDark transition-colors duration-300">
-                Contáctame
-              </span>
-              <div className="absolute inset-0 bg-brand scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform duration-300 rounded-full z-0" />
-            </a>
-            {/* Botón secundario */}
-            <button
-              className="relative group overflow-hidden border border-white/10 rounded-full px-10 py-5 hover:border-white/30 transition-colors duration-300"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            >
-              <span className="relative z-10 text-[11px] font-black uppercase tracking-[0.25em] text-textMuted group-hover:text-textMain transition-colors duration-300">
-                Volver al inicio
-              </span>
-            </button>
-          </div>
+          <a
+            href="#footer"
+            role="button"
+            className="relative group overflow-hidden border border-white/25 rounded-full px-10 py-5 hover:border-brand transition-colors duration-300 shrink-0"
+          >
+            <span className="relative z-10 text-[11px] font-black uppercase tracking-[0.25em] group-hover:text-bgDark transition-colors duration-300">
+              Hablemos
+            </span>
+            <div className="absolute inset-0 bg-brand scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform duration-300 rounded-full z-0" />
+          </a>
         </div>
       </div>
 
