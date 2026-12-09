@@ -24,34 +24,44 @@ body {
   overflow-x: hidden;
 }
 
-/* ─── Cursor personalizado ─────────────────────── */
-*, *::before, *::after { cursor: none !important; box-sizing: border-box; }
+/* ─── Cursor personalizado (solo desktop con puntero fino) ─── */
+*, *::before, *::after { box-sizing: border-box; }
 
-#cur {
-  position: fixed;
-  top: 0; left: 0;
-  width: 10px; height: 10px;
-  background: #c6b5a3;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%, -50%);
-  will-change: transform;
-  mix-blend-mode: difference;
-  transition: width .15s, height .15s;
+#cur, #cur-f {
+  display: none;
 }
-#cur.big { width: 56px; height: 56px; opacity: .5; }
 
-#cur-f {
-  position: fixed;
-  top: 0; left: 0;
-  width: 36px; height: 36px;
-  border: 1.5px solid rgba(198,181,163,.35);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9998;
-  transform: translate(-50%, -50%);
-  will-change: transform;
+@media (hover: hover) and (pointer: fine) {
+  *, *::before, *::after { cursor: none !important; }
+
+  #cur {
+    display: block;
+    position: fixed;
+    top: 0; left: 0;
+    width: 10px; height: 10px;
+    background: #c6b5a3;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+    mix-blend-mode: difference;
+    transition: width .15s, height .15s;
+  }
+  #cur.big { width: 56px; height: 56px; opacity: .5; }
+
+  #cur-f {
+    display: block;
+    position: fixed;
+    top: 0; left: 0;
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(198,181,163,.35);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+  }
 }
 
 /* ─── Overlay de carga ─────────────────────────── */

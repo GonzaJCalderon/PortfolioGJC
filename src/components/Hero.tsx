@@ -1,9 +1,11 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 export default function Hero() {
   const heroRef = useRef<HTMLElement>(null);
@@ -13,6 +15,15 @@ export default function Hero() {
   const descRef = useRef<HTMLParagraphElement>(null);
   const ctaRef = useRef<HTMLAnchorElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
+  const [dateInfo, setDateInfo] = useState({ month: 'Hoy', year: 2026 });
+
+  useEffect(() => {
+    const now = new Date();
+    setDateInfo({
+      month: MONTHS_ES[now.getMonth()],
+      year: now.getFullYear(),
+    });
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -78,6 +89,21 @@ export default function Hero() {
               <span className="absolute -bottom-1 left-0 w-0 h-px bg-brand group-hover:w-full transition-all duration-300" />
             </a>
           ))}
+        </nav>
+        {/* Navegación rápida mobile */}
+        <nav aria-label="Navegación rápida" className="flex md:hidden items-center gap-2 pt-0.5 shrink-0">
+          <a
+            href="#cases"
+            className="text-[10px] font-black uppercase tracking-[0.18em] text-textMain border border-white/20 rounded-full px-3.5 py-1.5 hover:border-brand hover:text-brand transition-colors"
+          >
+            Trabajos
+          </a>
+          <a
+            href="#footer"
+            className="text-[10px] font-black uppercase tracking-[0.18em] text-bgDark bg-brand rounded-full px-3.5 py-1.5"
+          >
+            Contacto
+          </a>
         </nav>
         {/* Barra de progreso */}
         <div className="hidden md:block w-28 h-px bg-white/10 mt-3 overflow-hidden">
@@ -146,12 +172,12 @@ export default function Hero() {
       <div ref={badgeRef} className="absolute left-8 md:left-14 bottom-8 z-20 flex items-center gap-5 opacity-0">
         {/* SVG circular giratorio */}
         <div className="relative w-16 h-16 shrink-0">
-          <svg className="animate-spin-slow w-full h-full" viewBox="0 0 64 64">
+          <svg className="animate-spin-slow w-full h-full" viewBox="0 0 80 80">
             <defs>
-              <path id="circleText" d="M32,32 m-24,0 a24,24 0 1,1 48,0 a24,24 0 1,1 -48,0" />
+              <path id="circleText" d="M40,40 m-30,0 a30,30 0 1,1 60,0 a30,30 0 1,1 -60,0" />
             </defs>
-            <text fill="#c6b5a3" fontSize="7" fontWeight="700" letterSpacing="2" fontFamily="monospace" textAnchor="start">
-              <textPath href="#circleText">DISPONIBLE · FREELANCE · SEP · 2026 ·</textPath>
+            <text fill="#c6b5a3" fontSize="6.4" fontWeight="700" letterSpacing="1.6" fontFamily="monospace" textAnchor="start">
+              <textPath href="#circleText">{`DISPONIBLE · FREELANCE · ${dateInfo.year} · `}</textPath>
             </text>
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
@@ -160,7 +186,7 @@ export default function Hero() {
         </div>
         {/* Texto */}
         <div className="flex flex-col leading-tight">
-          <span className="text-2xl font-black uppercase tracking-tighter">Sep</span>
+          <span className="text-2xl font-black uppercase tracking-tighter">{dateInfo.month}</span>
           <span className="text-[10px] font-black uppercase tracking-[0.3em] text-brand">Disponible</span>
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-textMuted">Para Trabajar</span>
         </div>

@@ -1,129 +1,138 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import type Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const LOADER_SESSION_KEY = 'gjc_loader_seen';
+
 export default function ClientShell({ children }: { children: React.ReactNode }) {
-  const overlayRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-
     // ── 1. LENIS SMOOTH SCROLL ──
-    let lenis: any;
+    let lenis: Lenis | undefined;
+    let tickerCb: ((time: number) => void) | undefined;
     (async () => {
-      const { default: Lenis } = await import('lenis');
-      lenis = new Lenis({
+      const { default: LenisCtor } = await import('lenis');
+      const instance = new LenisCtor({
         duration: 1.15,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((time: number) => lenis.raf(time * 1000));
+      lenis = instance;
+      instance.on('scroll', ScrollTrigger.update);
+      tickerCb = (time: number) => instance.raf(time * 1000);
+      gsap.ticker.add(tickerCb);
       gsap.ticker.lagSmoothing(0);
     })();
 
-    // ── 2. ANIMACIÓN DE APERTURA (fiel a bepatrickdavid.com) ──
-    //  Secuencia:
-    //  [0.0s] Pantalla completamente negra + nombre/cargo centrado
-    //  [0.2s] Contador sube de 0 → 100 en ~1.8s
-    //  [2.0s] Panel superior sube (clip-path / translateY)
-    //  [2.3s] Panel inferior baja
-    //  [2.5s] Hero elements fly in con stagger
+    // ── 2. ANIMACIÓN DE APERTURA (ágil ~1s, solo 1 vez por sesión) ──
     const counter = counterRef.current;
     const loader = loaderRef.current;
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem(LOADER_SESSION_KEY) === '1';
+      if (!alreadySeen) sessionStorage.setItem(LOADER_SESSION_KEY, '1');
+    } catch {
+      alreadySeen = false;
+    }
 
-    // Contar de 0 a 100
-    const obj = { val: 0 };
-    gsap.to(obj, {
-      val: 100,
-      duration: 1.8,
-      ease: 'power2.inOut',
-      delay: 0.2,
-      onUpdate() {
-        if (counter) counter.textContent = String(Math.round(obj.val)).padStart(3, '0');
-      },
-      onComplete() {
-        // Loader sale: los dos paneles se separan (arriba y abajo)
-        const tl = gsap.timeline();
-
-        // Panel superior sale hacia arriba, inferior hacia abajo
-        tl.to('.loader-top', {
-          yPercent: -100,
-          duration: 0.9,
-          ease: 'power4.inOut',
-        }, 0)
-          .to('.loader-bottom', {
-            yPercent: 100,
-            duration: 0.9,
+    if (alreadySeen && loader) {
+      loader.style.display = 'none';
+    } else {
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: 100,
+        duration: 0.75,
+        ease: 'power2.inOut',
+        delay: 0.05,
+        onUpdate() {
+          if (counter) counter.textContent = String(Math.round(obj.val)).padStart(3, '0');
+        },
+        onComplete() {
+          const tl = gsap.timeline();
+          tl.to('.loader-top', {
+            yPercent: -100,
+            duration: 0.55,
             ease: 'power4.inOut',
           }, 0)
-          .to(loader, {
-            pointerEvents: 'none',
-            duration: 0,
-          }, 0.9)
-          // Los textos del hero entran con stagger
-          .from('.hero-line', {
-            y: '110%',
-            duration: 1.1,
-            ease: 'power4.out',
-            stagger: 0.12,
-          }, 0.55)
-          .from('.hero-fade', {
-            opacity: 0,
-            y: 30,
-            duration: 0.9,
-            ease: 'power3.out',
-            stagger: 0.1,
-          }, 0.75);
-      }
-    });
+            .to('.loader-bottom', {
+              yPercent: 100,
+              duration: 0.55,
+              ease: 'power4.inOut',
+            }, 0)
+            .set(loader, {
+              pointerEvents: 'none',
+              display: 'none',
+            }, 0.55);
+        },
+      });
+    }
 
-    // ── 3. CUSTOM CURSOR ──
-    const cur = document.getElementById('cur');
-    const curf = document.getElementById('cur-f');
-    let mx = 0, my = 0, fx = 0, fy = 0;
+    // ── 3. CUSTOM CURSOR (solo desktop con puntero fino) ──
+    const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let rafId: number | null = null;
+    let onMouseMove: ((e: MouseEvent) => void) | undefined;
+    let onMouseOver: ((e: MouseEvent) => void) | undefined;
+    let onMouseOut: ((e: MouseEvent) => void) | undefined;
 
-    const onMouseMove = (e: MouseEvent) => {
-      mx = e.clientX; my = e.clientY;
-      gsap.set(cur, { x: mx, y: my });
-    };
-    const raf = () => {
-      fx += (mx - fx) * 0.10;
-      fy += (my - fy) * 0.10;
-      gsap.set(curf, { x: fx, y: fy });
-      requestAnimationFrame(raf);
-    };
-    raf();
-    window.addEventListener('mousemove', onMouseMove);
+    if (isDesktopPointer) {
+      const cur = document.getElementById('cur');
+      const curf = document.getElementById('cur-f');
+      let mx = 0, my = 0, fx = 0, fy = 0;
 
-    // Hover cursor
-    const onEnter = () => cur?.classList.add('big');
-    const onLeave = () => cur?.classList.remove('big');
-    document.querySelectorAll('a, button').forEach(el => {
-      el.addEventListener('mouseenter', onEnter);
-      el.addEventListener('mouseleave', onLeave);
-    });
+      onMouseMove = (e: MouseEvent) => {
+        mx = e.clientX;
+        my = e.clientY;
+        gsap.set(cur, { x: mx, y: my });
+      };
+      const raf = () => {
+        fx += (mx - fx) * 0.12;
+        fy += (my - fy) * 0.12;
+        gsap.set(curf, { x: fx, y: fy });
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+      window.addEventListener('mousemove', onMouseMove);
+
+      // Delegación para que funcione también en modales y elementos dinámicos
+      onMouseOver = (e: MouseEvent) => {
+        if ((e.target as HTMLElement | null)?.closest('a, button, [role="button"]')) {
+          cur?.classList.add('big');
+        }
+      };
+      onMouseOut = (e: MouseEvent) => {
+        if ((e.target as HTMLElement | null)?.closest('a, button, [role="button"]')) {
+          cur?.classList.remove('big');
+        }
+      };
+      document.addEventListener('mouseover', onMouseOver);
+      document.addEventListener('mouseout', onMouseOut);
+    }
 
     // ── 4. PROGRESS BAR ──
     const bar = document.getElementById('progress-bar');
     const onScroll = () => {
       if (!bar) return;
-      const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
       bar.style.width = `${pct}%`;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
+      if (tickerCb) gsap.ticker.remove(tickerCb);
       lenis?.destroy();
-      window.removeEventListener('mousemove', onMouseMove);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (onMouseMove) window.removeEventListener('mousemove', onMouseMove);
+      if (onMouseOver) document.removeEventListener('mouseover', onMouseOver);
+      if (onMouseOut) document.removeEventListener('mouseout', onMouseOut);
       window.removeEventListener('scroll', onScroll);
-      ScrollTrigger.getAll().forEach(t => t.kill());
+      ScrollTrigger.getAll().forEach((t) => t.kill());
     };
   }, []);
 

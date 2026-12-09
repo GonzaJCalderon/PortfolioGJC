@@ -1,9 +1,13 @@
 'use client';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const EMAIL = 'gcalderondev@gmail.com';
+const WHATSAPP_HREF =
+  'https://api.whatsapp.com/send?phone=5492634618172&text=Hola%20Gonzalo%2C%20vi%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20hablar%20sobre%20un%20proyecto';
 
 const skills = [
   { label: 'Diseño UX/UI', email: 'gcalderondev@gmail.com?subject=🎨 Busco un Diseñador UX/UI. Hablemos' },
@@ -23,6 +27,26 @@ const socials = [
 
 export default function Footer() {
   const secRef = useRef<HTMLElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = EMAIL;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    }
+  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -63,7 +87,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-8 md:px-14 py-32">
 
         {/* Título "Conectemos" */}
-        <div className="mb-24">
+        <div className="mb-14">
           <div className="rv-wrap overflow-hidden">
             <h2 className="rv font-black uppercase tracking-tighter text-[clamp(2.5rem,12vw,9rem)] leading-[0.88] translate-y-full will-change-transform">
               Conectemos
@@ -74,6 +98,34 @@ export default function Footer() {
               Ahora
             </h2>
           </div>
+        </div>
+
+        {/* Acciones directas de contacto: WhatsApp + Copiar Email */}
+        <div className="mb-20 flex flex-wrap items-center gap-4">
+          <a
+            href={WHATSAPP_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            role="button"
+            className="group relative overflow-hidden border border-brand bg-brand rounded-full px-8 py-4 transition-colors duration-300 hover:bg-transparent"
+          >
+            <span className="relative z-10 inline-flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.25em] text-bgDark group-hover:text-brand transition-colors duration-300">
+              <span>Escribir por WhatsApp</span>
+              <svg className="w-3.5 h-3.5 shrink-0 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="currentColor" viewBox="0 0 17 17">
+                <path d="M14.875 13.357V3.643L1.518 17 0 15.482 13.357 2.125H3.643V0H17v13.357z" fillRule="nonzero" />
+              </svg>
+            </span>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="group relative overflow-hidden border border-white/25 rounded-full px-8 py-4 hover:border-brand transition-colors duration-300"
+          >
+            <span className="relative z-10 inline-flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.22em] text-textMain group-hover:text-brand transition-colors duration-300">
+              <span>{copied ? '¡Email copiado!' : `Copiar email · ${EMAIL}`}</span>
+            </span>
+          </button>
         </div>
 
         {/* Dos columnas */}
